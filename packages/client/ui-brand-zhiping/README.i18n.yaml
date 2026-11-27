@@ -1,0 +1,40 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/client/ui-brand-zhiping/README.md
+/:
+  en: aa50fc4a5054c2df
+  zh: c5751fef192034f4
+/deepseek-ai-dsh-client-ui-brand-zhiping:
+  en: 94d6329c03c62afd
+  zh: 44bdec95b551e0f1
+/deepseek-ai-dsh-client-ui-brand-zhiping/summary:
+  en: 760bb108e85b1c3c
+  zh: 7d6dc054af04044e
+/deepseek-ai-dsh-client-ui-brand-zhiping/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-client-ui-brand-zhiping/use-this-package:
+  en: 71209b11650e7534
+  zh: f2c2913a52dc8a38
+/deepseek-ai-dsh-client-ui-brand-zhiping/use-this-package/slots:
+  en: 1e3c8ed66476a426
+  zh: ec660c4d835916fb
+/deepseek-ai-dsh-client-ui-brand-zhiping/understand-the-implementation:
+  en: 6a753bd49726a446
+  zh: d33903ec1e1e9d6b
+/deepseek-ai-dsh-client-ui-brand-zhiping/further-exploration:
+  en: e990dcce02f107f2
+  zh: 2fd3700870a78402
+/deepseek-ai-dsh-client-ui-brand-zhiping/model-experience:
+  en: 618008c7641070e7
+  zh: 7233febb4d92ccfb
+/deepseek-ai-dsh-client-ui-brand-zhiping/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: f57cc48a1b5cbfa9
+/deepseek-ai-dsh-client-ui-brand-zhiping/known-limitations-and-deferred-work:
+  en: 87f8ef9b51cf1be6
+  zh: e81409b9e9bdca64
+/deepseek-ai-dsh-client-ui-brand-zhiping/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

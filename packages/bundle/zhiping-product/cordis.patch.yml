@@ -1,0 +1,9 @@
+# Product brand overlay. Applied after dsh-web-app, so it replaces the upstream
+# sidebar artwork and the home whale with the Zhiping AI mark.
+
+- id: ui-brand-official
+  disabled: true
+
+- insert:
+    - id: ui-brand-zhiping
+      name: '@deepseek-ai/dsh-client-ui-brand-zhiping'

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="185" height="64" viewBox="0 0 185 64">
+  <style>
+    :root { --zhiping-ink: #0f1115; }
+    @media (prefers-color-scheme: dark) { :root { --zhiping-ink: #f9fafb; } }
+    text { font-family: "Hiragino Sans GB", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; font-weight: 700; }
+  </style>
+  <text x="0" y="50" font-size="52" fill="var(--zhiping-ink)">智评AI</text>
+</svg>

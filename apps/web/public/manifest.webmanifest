@@ -1,6 +1,6 @@
 {
-  "name": "DeepSeek Harness",
-  "short_name": "DSH",
+  "name": "智评AI",
+  "short_name": "智评AI",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

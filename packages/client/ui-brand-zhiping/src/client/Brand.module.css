@@ -1,0 +1,9 @@
+.mark {
+  display: block;
+}
+
+.name {
+  display: block;
+  width: auto;
+  height: 24px;
+}

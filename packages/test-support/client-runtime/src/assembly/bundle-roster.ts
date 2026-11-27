@@ -23,8 +23,10 @@ import { exactPackageSpecifier, parseDshClient } from '@deepseek-ai/dsh-client-m
 import { ClientRoster, type ClientRosterRow } from './roster.ts'
 
 /**
- * The `web` profile's bundle layers, in the order `dsh --profile web` applies them
- * (`PROFILE_TEMPLATES.web` in `@deepseek-ai/dsh-official-bundles`).
+ * Upstream Web bundle pair used by client tests. The shipped product template
+ * (`PROFILE_TEMPLATES.web`) appends `@deepseek-ai/dsh-zhiping-product` after
+ * this pair; this roster stays on the upstream pair so shell tests keep the
+ * stock presentation.
  */
 export const WEB_PROFILE_BUNDLES: readonly string[] = ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app']
 

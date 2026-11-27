@@ -169,7 +169,35 @@ export function createDevelopmentProjectMetadata(projectDir: string, release: De
   writeFileSync(join(projectDir, 'pnpm-workspace.yaml'), workspaceFile(), { mode: 0o600 })
 }
 
-/** Create the first external plugin profile without running a package manager. */
+/** Bundle list a Desktop profile had before the Zhiping product layer. */
+const LEGACY_DESKTOP_BUNDLES = ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app'] as const
+
+/** Product overlay. Without it, a local profile falls back to the upstream whale. */
+const PRODUCT_BUNDLE = '@deepseek-ai/dsh-zhiping-product'
+
+/**
+ * Create the first external plugin profile without running a package manager.
+ * An existing custom bundle list keeps its plugins and gains the product overlay
+ * once, immediately after the web app so that overlay replaces the upstream artwork.
+ */
 export function createPluginProfile(projectDir: string): void {
   initProfile(projectDir, WEB_PROFILE.bundles)
+  const manifestPath = join(projectDir, 'package.json')
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
+    dsh?: { profile?: { bundles?: string[] } }
+  }
+  const profile = manifest.dsh?.profile
+  const bundles = profile?.bundles
+  if (profile === undefined || bundles === undefined) return
+  const legacy = bundles.length === LEGACY_DESKTOP_BUNDLES.length
+    && bundles.every((entry, index) => entry === LEGACY_DESKTOP_BUNDLES[index])
+  if (legacy) {
+    profile.bundles = [...WEB_PROFILE.bundles]
+    writeFileSync(manifestPath, `${JSON.stringify(manifest, undefined, 2)}\n`)
+    return
+  }
+  if (bundles.includes(PRODUCT_BUNDLE)) return
+  const webApp = bundles.indexOf('@deepseek-ai/dsh-web-app')
+  bundles.splice(webApp === -1 ? bundles.length : webApp + 1, 0, PRODUCT_BUNDLE)
+  writeFileSync(manifestPath, `${JSON.stringify(manifest, undefined, 2)}\n`)
 }

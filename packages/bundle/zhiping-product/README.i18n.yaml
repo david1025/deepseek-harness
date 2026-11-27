@@ -1,0 +1,40 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/bundle/zhiping-product/README.md
+/:
+  en: 349ec95036aaed15
+  zh: 172f4cb08b582361
+/deepseek-ai-dsh-zhiping-product:
+  en: 3664437ff4c84ccb
+  zh: 025d098cb0fa5212
+/deepseek-ai-dsh-zhiping-product/summary:
+  en: a9d3dcddec8d0b25
+  zh: 81867ea4ed2e71f1
+/deepseek-ai-dsh-zhiping-product/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-zhiping-product/use-this-package:
+  en: bcd1a7b1cd9c8fa7
+  zh: 4ed13e32ce130ab2
+/deepseek-ai-dsh-zhiping-product/use-this-package/keeping-upstream-merges-small:
+  en: bb841afcb966ed75
+  zh: 01c2d9d861ca48b6
+/deepseek-ai-dsh-zhiping-product/understand-the-implementation:
+  en: a1b821d9e75a4734
+  zh: f3028ffbdb5e2295
+/deepseek-ai-dsh-zhiping-product/further-exploration:
+  en: e711edf2754f38d7
+  zh: 44893201a04e8656
+/deepseek-ai-dsh-zhiping-product/model-experience:
+  en: 0e481baf43ba664f
+  zh: 53062d03a1fc59ff
+/deepseek-ai-dsh-zhiping-product/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: f57cc48a1b5cbfa9
+/deepseek-ai-dsh-zhiping-product/known-limitations-and-deferred-work:
+  en: bf0c56a7f33e138c
+  zh: 932af4b74c006a20
+/deepseek-ai-dsh-zhiping-product/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98
