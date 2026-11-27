@@ -3,6 +3,12 @@
 !include "FileFunc.nsh"
 !define INSTALLER_SOURCE_DIR "${__FILEDIR__}\..\installer"
 !define /ifndef INSTALLER_BUILD_DIR "${__FILEDIR__}\..\.desktop-build\targets\win-x64\installer-ui"
+; 智评AI is not an ASCII folder name, so electron-builder falls back to the package slug.
+; This runs before the NSIS template reads APP_FILENAME. The executable stays ${PRODUCT_FILENAME}.exe.
+!if "${APP_FILENAME}" == "@deepseek-aidsh-desktop"
+  !undef APP_FILENAME
+  !define APP_FILENAME "zhiping-ai-desktop"
+!endif
 
 ManifestDPIAware true
 !ifndef BUILD_UNINSTALLER

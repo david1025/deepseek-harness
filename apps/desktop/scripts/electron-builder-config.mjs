@@ -259,6 +259,8 @@ export function createElectronBuilderConfig(
       target: ['AppImage'],
     },
     nsis: {
+      // The Windows folder is zhiping-ai-desktop via APP_FILENAME in installer.nsh. Do not set
+      // executableName: that would also rename 智评AI.exe.
       uninstallDisplayName: '${productName}',
       installerSidebar: join(buildPaths.root, 'installer-ui', 'uninstaller-sidebar.bmp'),
       uninstallerSidebar: join(buildPaths.root, 'installer-ui', 'uninstaller-sidebar.bmp'),
