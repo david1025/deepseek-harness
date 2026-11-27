@@ -6,9 +6,8 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { entryListSchema } from '@deepseek-ai/cordis-plugin-include'
+import { parseEntryYaml } from '@deepseek-ai/cordis-plugin-include'
 import { describe, expect, it } from 'vitest'
-import * as yaml from 'js-yaml'
 
 describe('zhiping product bundle', () => {
   it('disables the upstream brand and inserts the Zhiping client plugin', () => {
@@ -17,11 +16,12 @@ describe('zhiping product bundle', () => {
       dependencies?: Record<string, string>
       dsh?: { bundle?: { patch?: string } }
     }
-    expect(manifest.dsh?.bundle?.patch).toBe('./cordis.patch.yml')
+    const patch = manifest.dsh?.bundle?.patch
+    expect(patch).toBe('./cordis.patch.yml')
     expect(manifest.dependencies?.['@deepseek-ai/dsh-client-ui-brand-zhiping']).toBe('workspace:*')
-    const parsed = yaml.load(
-      readFileSync(resolve(root, manifest.dsh!.bundle!.patch!), 'utf8'),
-      { schema: entryListSchema },
+    if (patch === undefined) return
+    const parsed = parseEntryYaml(
+      readFileSync(resolve(root, patch), 'utf8'),
     ) as { id?: string; disabled?: boolean; insert?: { id?: string; name?: string }[] }[]
     expect(parsed.find(row => row.id === 'ui-brand-official')?.disabled).toBe(true)
     const inserted = parsed.flatMap(row => row.insert ?? [])
