@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { resolveDesktopPaths } from '../src/paths.ts'
+import { BUNDLED_PLUGINS } from '../src/bundled-plugins.ts'
 import { DesktopProjectManager } from '../src/project-manager.ts'
 import { readProfilePlugins } from '@deepseek-ai/dsh-app-boot'
 import { runtimeFixture } from './runtime-fixture.ts'
@@ -32,6 +33,7 @@ function plugins(manager: DesktopProjectManager) {
     installAnchor: join(manager.runtime.dsh, 'node_modules/@deepseek-ai/dsh/package.json') }).dependencies
     .map(({ name, version, enabled }) => ({ name, version, enabled }))
 }
+const bundledPlugins = BUNDLED_PLUGINS.map(plugin => ({ name: plugin.name, version: plugin.version, enabled: true }))
 function setup(): { root: string; manager: DesktopProjectManager } {
   const root = temporaryRoot()
   const dsh = join(root, 'resources', 'dsh')
@@ -214,8 +216,11 @@ describe('desktop external plugin profile', () => {
     const { manager } = setup()
     await expect(manager.applyRelease()).resolves.toBeUndefined()
     await expect(manager.applyRelease()).resolves.toBeUndefined()
-    expect(plugins(manager)).toEqual([])
-    expect(JSON.parse(readFileSync(join(manager.paths.profile, 'package.json'), 'utf8'))).toMatchObject({ dependencies: {} })
+    expect(plugins(manager)).toEqual(bundledPlugins)
+    const dependencies = (JSON.parse(readFileSync(join(manager.paths.profile, 'package.json'), 'utf8')) as {
+      dependencies: Record<string, string>
+    }).dependencies
+    expect(dependencies).toEqual(Object.fromEntries(BUNDLED_PLUGINS.map(plugin => [plugin.name, `file:./vendor/${plugin.name}`])))
   })
 
   it.skipIf(process.platform !== 'win32')('reuses the profile when the launch path changes only Windows letter casing', async () => {
@@ -259,7 +264,7 @@ describe('desktop external plugin profile', () => {
     runtimeFixture(dsh, '1.1.0', '24.18.0')
     const next = new DesktopProjectManager(manager.paths, { ...manager.runtime, dsh })
     await next.applyRelease()
-    expect(plugins(next)).toEqual([{ name: 'plugin', version: '1.0.0', enabled: true }])
+    expect(plugins(next)).toEqual([...bundledPlugins, { name: 'plugin', version: '1.0.0', enabled: true }])
   })
 
   it('allows peer version mismatches to reach Host startup and remain available for recovery', async () => {
@@ -271,7 +276,10 @@ describe('desktop external plugin profile', () => {
     const next = new DesktopProjectManager(manager.paths, { ...manager.runtime, dsh })
     await expect(next.applyRelease()).resolves.toBeUndefined()
     await next.disableAllPlugins()
-    expect(plugins(next)).toEqual([{ name: 'plugin', version: '1.0.0', enabled: false }])
+    expect(plugins(next)).toEqual([
+      ...bundledPlugins.map(plugin => ({ ...plugin, enabled: false })),
+      { name: 'plugin', version: '1.0.0', enabled: false },
+    ])
   })
 })
 

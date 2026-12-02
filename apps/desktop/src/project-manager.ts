@@ -24,6 +24,7 @@ import type { DesktopRelease } from './release.ts'
 import { readDesktopRuntime } from './runtime-tree.ts'
 import { initProfile, removeLinkProjections, sanitizeProfile } from '@deepseek-ai/dsh-app-boot'
 import { PROFILE_TEMPLATES, type ProfileTemplate } from '@deepseek-ai/dsh-official-bundles'
+import { defaultBundledPluginsDir, seedBundledPlugins } from './bundled-plugins.ts'
 
 const PROJECT_NAME = '@deepseek-ai/dsh-desktop-runtime'
 const DSH_PACKAGE = '@deepseek-ai/dsh'
@@ -64,7 +65,7 @@ export class DesktopProjectManager {
    */
   constructor(
     readonly paths: DesktopPaths,
-    readonly runtime: { readonly dsh: string },
+    readonly runtime: { readonly dsh: string; readonly bundledPlugins?: string },
   ) {}
 
   /**
@@ -84,7 +85,7 @@ export class DesktopProjectManager {
       // Validation only: an unreadable or mismatched runtime descriptor stops preparation before the Host starts.
       readDesktopRuntime(this.runtime.dsh)
       migrateProfileSettings(this.paths.profile)
-      createPluginProfile(this.paths.profile)
+      createPluginProfile(this.paths.profile, this.runtime.bundledPlugins)
       removeLinkProjections(this.paths.profile)
     })
   }
@@ -179,9 +180,18 @@ const PRODUCT_BUNDLE = '@deepseek-ai/dsh-zhiping-product'
  * Create the first external plugin profile without running a package manager.
  * An existing custom bundle list keeps its plugins and gains the product overlay
  * once, immediately after the web app so that overlay replaces the upstream artwork.
+ * Shipped Zhiping plugins are unpacked into the profile the first time each is absent.
+ * @param projectDir - Desktop profile directory.
+ * @param bundledPluginsDir - Shipped plugin tarballs. Tests and unpackaged launches use the source directory.
  */
-export function createPluginProfile(projectDir: string): void {
+export function createPluginProfile(projectDir: string, bundledPluginsDir = defaultBundledPluginsDir()): void {
   initProfile(projectDir, WEB_PROFILE.bundles)
+  ensureProductBundle(projectDir)
+  seedBundledPlugins(projectDir, bundledPluginsDir)
+}
+
+/** Add the product overlay to a profile that was created before it shipped. */
+function ensureProductBundle(projectDir: string): void {
   const manifestPath = join(projectDir, 'package.json')
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
     dsh?: { profile?: { bundles?: string[] } }

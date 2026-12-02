@@ -203,6 +203,7 @@ interface RuntimeResources {
   readonly node: string
   readonly pnpm: string
   readonly dsh: string
+  readonly bundledPlugins: string
 }
 
 function runtimeResources(): RuntimeResources {
@@ -214,7 +215,10 @@ function runtimeResources(): RuntimeResources {
       : join(process.resourcesPath, 'runtime', 'primary-runtime', 'dependencies', 'pnpm', 'bin', 'pnpm.mjs'))
   const dsh = (development ? process.env.DSH_DESKTOP_DSH_DIR : undefined)
     ?? (development ? join(app.getAppPath(), '.desktop-build', 'development', 'project') : join(app.getAppPath(), 'dsh'))
-  return { node, nodeBin, pnpm, dsh }
+  const bundledPlugins = development
+    ? join(app.getAppPath(), 'resources', 'bundled-plugins')
+    : join(app.getAppPath(), 'bundled-plugins')
+  return { node, nodeBin, pnpm, dsh, bundledPlugins }
 }
 
 function developmentPrimaryRuntime(): string {

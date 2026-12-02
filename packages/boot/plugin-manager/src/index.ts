@@ -1,6 +1,6 @@
 /** Current-profile plugin and bundle management over shared dsh plugin operations. */
 import { randomUUID } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -252,6 +252,29 @@ type Reload = Pick<ChangeResult, 'warnings' | 'restartReason'>
 /** The bundles a profile manifest selects. */
 function bundleSelection(manifest: ProfileManifest): readonly string[] {
   return manifest.dsh?.profile?.bundles ?? []
+}
+
+/**
+ * Whether a local directory or tarball should replace a profile-owned copy of `name`.
+ * The saved spec, and a path that is already the installed directory, are not replacements.
+ * @param spec - The spec the person entered.
+ * @param name - Package name the spec resolves to.
+ * @param saved - The dependency value recorded in the profile.
+ * @param profileDir - Profile directory saved local paths are resolved against.
+ * @returns True when pnpm should install this spec over the profile copy.
+ */
+function replacesInstalledCopy(spec: string, name: string, saved: string, profileDir: string): boolean {
+  let parsed: ParsedInstallSpec
+  try { parsed = parseInstallSpec(spec) } catch { return false }
+  if ((parsed.kind !== 'path' && parsed.kind !== 'tarball') || parsed.path === undefined) return false
+  const recorded = dependencySpec(name, saved, profileDir)
+  if ([spec, parsed.path, `file:${parsed.path}`, `link:${parsed.path}`].includes(recorded)) return false
+  if (parsed.kind === 'path') {
+    try {
+      if (realpathSync(parsed.path) === realpathSync(join(profileDir, 'node_modules', name))) return false
+    } catch { /* a missing install is still a different path */ }
+  }
+  return true
 }
 
 /**
@@ -656,7 +679,13 @@ export class PluginManager extends TypertRemoteService {
         }
         const inspection = inspectionOf('path', read, registry)
         if (inspection.name === undefined) return refused('not-a-package', 'the package.json names no package')
-        if (known.has(inspection.name)) return refused('already-installed', `${inspection.name} is already installed`)
+        if (known.has(inspection.name)) {
+          const saved = manifest.dependencies?.[inspection.name]
+          const shipped = Object.hasOwn(installation.dependencies ?? {}, inspection.name)
+          const canReplace = typeof saved === 'string' && !shipped
+            && replacesInstalledCopy(spec, inspection.name, saved, this.profile.dir)
+          if (!canReplace) return refused('already-installed', `${inspection.name} is already installed`)
+        }
         if (!inspection.bundle) return refused('not-a-bundle', `${inspection.name} declares no dsh.bundle`)
         return inspection
       }
@@ -986,10 +1015,16 @@ export class PluginManager extends TypertRemoteService {
       if (spec.trim() === '' || spec.startsWith('-')) throw new ManagementFailure('invalid-spec')
       if (stopped()) throw new InstallCancelledError()
       const before = readProfileManifest('dsh', this.profile.dir).dependencies ?? {}
-      // With HMR, an installed package is removed before another version is installed, so its plugins stop first.
+      // With HMR, a registry name, the already installed directory, or the saved spec is refused before pnpm runs.
+      // A different absolute directory or .tgz path replaces a profile-owned copy; HMR recomposes it afterwards.
       const known = specPackageName(spec, before, this.profile.dir)
       if (this.ownerContext.get('hmr') !== undefined && known !== undefined && Object.hasOwn(before, known)) {
-        throw new ManagementFailure('already-installed')
+        const saved = before[known] as string
+        const installation = JSON.parse(readFileSync(this.profile.installAnchor, 'utf8')) as { dependencies?: Record<string, string> }
+        const shipped = Object.hasOwn(installation.dependencies ?? {}, known)
+        if (shipped || !replacesInstalledCopy(spec, known, saved, this.profile.dir)) {
+          throw new ManagementFailure('already-installed')
+        }
       }
       if (options?.approvedBuilds !== undefined) {
         await approveBuilds(this.profile.dir, options.approvedBuilds)

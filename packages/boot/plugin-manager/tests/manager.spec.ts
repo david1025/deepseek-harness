@@ -1110,6 +1110,33 @@ it('refuses to install over an installed package, by name, version or local dire
   expect(readProfileManifest('test', dir).dependencies).toEqual({ extra: '1.0.0' })
 })
 
+it('replaces a profile-owned plugin when the path is a different directory', async () => {
+  const { manager, dir } = await fixture()
+  const replacement = join(dir, '..', 'extra-next')
+  mkdirSync(replacement, { recursive: true })
+  writeFileSync(join(replacement, 'package.json'), JSON.stringify({
+    name: 'extra', version: '1.1.0', description: 'Next', dsh: { bundle: { patch: './cordis.patch.yml' } },
+  }))
+  expect(await manager.inspect(replacement)).toMatchObject({
+    status: 'accepted', kind: 'path', name: 'extra', version: '1.1.0', bundle: true,
+  })
+  expect(await manager.inspect(join(dir, 'node_modules', 'extra'))).toEqual({
+    status: 'refused', problem: 'already-installed', reason: 'extra is already installed',
+  })
+  const install = vi.spyOn(operations, 'runProfilePnpm').mockImplementation(async () => {
+    const current = readProfileManifest('test', dir)
+    current.dependencies = { ...current.dependencies, extra: `file:${replacement}` }
+    writeFileSync(join(dir, 'package.json'), JSON.stringify(current))
+    return { exitCode: 0, output: '', truncated: false, logPath: '/operation.log' }
+  })
+  onTestFinished(() => { install.mockRestore() })
+  await expect(manager.installBundle(replacement)).resolves.toMatchObject({
+    application: 'applied', stage: 'enable', bundle: 'extra', version: '1.0.0',
+  })
+  expect(install).toHaveBeenCalledOnce()
+  expect(readProfileManifest('test', dir).dependencies?.extra).toBe(`file:${replacement}`)
+})
+
 it('keeps a valid installed bundle when its subsequent activation fails', async () => {
   const { manager, dir, bundle } = await fixture()
   const install = vi.spyOn(operations, 'runProfilePnpm').mockImplementation(async () => {
